@@ -1,0 +1,23 @@
+databases:
+  - name: css-forecast-db
+    databaseName: css_forecast
+    user: css_forecast
+    plan: free
+
+services:
+  - type: web
+    name: css-forecast
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt && cd frontend && npm install && npm run build
+    startCommand: cd backend && gunicorn "app.main:create_app()" --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 180
+    healthCheckPath: /api/meta
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: NODE_VERSION
+        value: 20.11.1
+      - key: DATABASE_URL
+        fromDatabase:
+          name: css-forecast-db
+          property: connectionString
